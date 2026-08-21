@@ -1,0 +1,525 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>光电效应模拟实验</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei",Arial,sans-serif;background:linear-gradient(135deg,#0a1628,#1a2a4a);min-height:100vh;color:#fff;overflow-y:auto;overflow-x:hidden}
+.c{max-width:1600px;margin:0 auto;padding:8px 12px;min-height:100vh}
+h1{text-align:center;font-size:1.3em;margin:4px 0;background:linear-gradient(90deg,#00d4ff,#7b68ee,#ff6b9d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sub{text-align:center;color:#8899aa;margin-bottom:8px;font-size:0.85em}
+.grid{display:grid;grid-template-columns:520px 1fr;gap:10px;align-items:start}
+.pnl{background:rgba(0,20,50,0.6);border-radius:12px;padding:10px;border:1px solid rgba(0,212,255,0.3)}
+.pt{font-size:1.05em;margin-bottom:6px;color:#00d4ff;display:flex;align-items:center;gap:10px}
+.pt::before{content:"";width:4px;height:20px;background:linear-gradient(180deg,#00d4ff,#7b68ee);border-radius:2px}
+canvas{display:block;width:100%;height:auto}
+.cw{background:#050f23;border-radius:8px;overflow:hidden;border:1px solid rgba(0,212,255,0.2)}
+.cg{margin-bottom:8px}
+.cl{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.cv{color:#00d4ff;font-weight:bold}
+input[type=range]{width:100%;height:8px;border-radius:4px;background:rgba(0,212,255,0.2);outline:none;-webkit-appearance:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#00d4ff,#7b68ee);cursor:pointer}
+.ms{display:flex;gap:10px;flex-wrap:wrap}
+.mb{padding:5px 10px;border:2px solid rgba(0,212,255,0.3);background:rgba(0,20,50,0.8);color:#8899aa;border-radius:10px;cursor:pointer;transition:all 0.2s}
+.mb:hover{border-color:#00d4ff;color:#fff;transform:scale(1.05)}
+.mb.act{background:linear-gradient(135deg,rgba(0,212,255,0.3),rgba(123,104,238,0.3));border-color:#00d4ff;color:#fff}
+.br{display:flex;gap:10px;margin-top:8px}
+.btn{flex:1;padding:8px;border:none;border-radius:8px;font-size:0.85em;font-weight:bold;cursor:pointer;transition:all 0.2s}
+.btn:hover{transform:scale(1.03)}
+.bp{background:linear-gradient(135deg,#00d4ff,#7b68ee);color:#fff}
+.bs{background:rgba(255,107,157,0.2);color:#ff6b9d;border:2px solid rgba(255,107,157,0.3)}
+.dd{background:rgba(0,10,30,0.6);border-radius:8px;padding:6px 10px;margin-top:8px}
+.dr{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(0,212,255,0.1)}
+.dr:last-child{border-bottom:none}
+.dl{color:#8899aa}
+.dv{color:#00d4ff;font-weight:bold}
+.fw{margin-bottom:4px}
+.lg{display:flex;gap:14px;margin-top:4px;justify-content:center;font-size:0.8em}
+.li{display:flex;align-items:center;gap:5px;color:#8899aa}
+.lc{width:20px;height:3px;border-radius:2px}
+.ib{background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.3);border-radius:8px;padding:6px 10px;margin-top:6px;color:#aabbcc;line-height:1.4;font-size:0.82em}
+.ib h3{color:#00d4ff;margin-bottom:2px;font-size:0.9em}
+.fp{border-color:rgba(123,104,238,0.3)}
+.fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.fi{background:rgba(0,10,30,0.5);padding:6px;border-radius:8px;text-align:center;border:1px solid rgba(123,104,238,0.2)}
+.fm{font-size:1.1em;color:#fff;margin-bottom:2px}
+.fd{font-size:0.75em;color:#8899aa}
+.left-col,.right-col{display:flex;flex-direction:column;gap:10px}
+.eb{background:rgba(0,10,30,0.6);border-radius:8px;padding:6px 10px;margin-top:6px;border-left:3px solid #7b68ee;color:#ccbbee;line-height:1.5;font-size:0.82em;transition:all 0.3s}
+.eb b{color:#ff6b9d}
+.eb .ok{color:#00ff88}
+.eb .warn{color:#ffa500}
+.eb .err{color:#ff6b6b}
+.energy-bar{display:flex;align-items:center;gap:6px;margin-top:4px;height:16px;background:rgba(0,0,0,0.3);border-radius:8px;overflow:hidden;position:relative}
+.energy-bar .fill{height:100%;border-radius:8px;transition:width 0.3s}
+.energy-bar .label{position:absolute;right:6px;font-size:0.7em;color:#fff;text-shadow:0 0 4px #000}
+.spectrum{height:12px;border-radius:6px;margin-top:3px;position:relative;background:linear-gradient(90deg,#8b0000,#ff0000,#ff7f00,#ffff00,#00ff00,#00ccff,#0000ff,#4b0082,#9400d3)}
+.spectrum .marker{position:absolute;top:-2px;width:3px;height:16px;background:#fff;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 6px #fff;transition:left 0.2s}
+@media(max-width:1024px){.grid{grid-template-columns:1fr}.left-col,.right-col{display:block}}
+</style>
+</head>
+<body>
+<div style="position: fixed; top: 20px; right: 20px; z-index: 1000; display: flex; gap: 10px;">
+  <button onclick="window.open('index.html', '_blank')" style="padding: 8px 16px; background: linear-gradient(135deg, #1a3050, #0d1b2a); border: 2px solid #4da6ff; border-radius: 8px; color: #4da6ff; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.3s;">🏠 总平台</button>
+  <button onclick="window.open('光电效应模拟实验 - 副本3.html', '_blank')" style="padding: 8px 16px; background: linear-gradient(135deg, #1a3050, #0d1b2a); border: 2px solid #b388ff; border-radius: 8px; color: #b388ff; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.3s;">🤖 专家系统</button>
+</div>
+<div class="c">
+<h1>⚛️ 光电效应模拟实验</h1>
+<p class="sub">探索光的粒子性与电子的量子行为</p>
+<div class="grid">
+<div class="left-col">
+<div class="pnl">
+<div class="pt">实验动画演示</div>
+<div class="cw"><canvas id="ec" width="600" height="350"></canvas></div>
+<div id="explainBox" class="eb">
+<b>💡 当前实验现象：</b><span id="explainText">光子照射铯金属板，电子吸收能量逃逸，形成光电流。</span>
+</div>
+<div class="energy-bar" id="energyBar">
+<div class="fill" id="energyFill" style="width:0%;background:linear-gradient(90deg,#00d4ff,#7b68ee)"></div>
+<div class="label" id="energyLabel"></div>
+</div>
+<div style="display:flex;justify-content:space-between;font-size:0.7em;color:#667;margin-top:2px">
+<span>逸出功 W₀ = <span id="wfBar" style="color:#ff6b9d">2.14</span> eV</span>
+<span>光子能量 E = <span id="eBar" style="color:#00d4ff">2.49</span> eV</span>
+</div>
+</div>
+<div class="pnl" style="margin-top:10px">
+<div class="pt">实验参数控制</div>
+<div class="cg"><div class="cl"><span>🔬 选择金属材料</span></div>
+<div class="ms">
+<button class="mb act" data-m="cesium">铯 (Cs)</button>
+<button class="mb" data-m="sodium">钠 (Na)</button>
+<button class="mb" data-m="potassium">钾 (K)</button>
+<button class="mb" data-m="zinc">锌 (Zn)</button>
+<button class="mb" data-m="copper">铜 (Cu)</button>
+<button class="mb" data-m="platinum">铂 (Pt)</button>
+</div></div>
+<div class="cg"><div class="cl"><span>🌈 入射光频率</span><span class="cv" id="fv">6.0 × 10¹⁴ Hz</span></div>
+<input type="range" id="freqSlider" min="4" max="12" step="0.1" value="6">
+<div class="spectrum"><div class="marker" id="specMarker" style="left:25%"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:0.7em;color:#667;margin-top:2px"><span>红外</span><span>可见光</span><span>紫外</span></div></div>
+<div class="cg"><div class="cl"><span>💡 光强度</span><span class="cv" id="iv">50%</span></div>
+<input type="range" id="intSlider" min="10" max="100" step="5" value="50"></div>
+<div class="cg"><div class="cl"><span>⚡ 施加电压</span><span class="cv" id="vv">0.00 V</span></div>
+<input type="range" id="voltSlider" min="-300" max="300" step="5" value="0">
+<div style="display:flex;justify-content:space-between;font-size:0.7em;color:#667;margin-top:2px"><span>反向(截止)</span><span>0</span><span>正向(加速)</span></div></div>
+<div class="br"><button class="btn bp" id="sb">⏸ 暂停</button><button class="btn bs" id="rb">↺ 重置</button></div>
+<div class="dd">
+<div class="dr"><span class="dl">光子能量 E = hν</span><span class="dv" id="pe">2.49 eV</span></div>
+<div class="dr"><span class="dl">逸出功 W₀</span><span class="dv" id="wk">2.14 eV</span></div>
+<div class="dr"><span class="dl">电子最大初动能 Eₖ</span><span class="dv" id="ke">0.35 eV</span></div>
+<div class="dr"><span class="dl">遏止电压 U₀</span><span class="dv" id="sv">0.35 V</span></div>
+<div class="dr"><span class="dl">光电流强度</span><span class="dv" id="cu">1.2 μA</span></div>
+<div class="dr"><span class="dl">实验状态</span><span class="dv" id="st">✅ 光电效应发生</span></div>
+</div></div>
+</div>
+<div class="right-col">
+<div class="pnl fw">
+<div class="pt">实验数据曲线</div>
+<canvas id="gc" width="1200" height="240"></canvas>
+<div class="lg">
+<div class="li"><div class="lc" style="background:#00d4ff"></div><span>遏止电压 vs 频率</span></div>
+<div class="li"><div class="lc" style="background:#ff6b9d"></div><span>光电流 vs 电压</span></div>
+<div class="li"><div class="lc" style="background:#7b68ee;border-top:2px dashed #7b68ee;background:none"></div><span>光电子动能 vs 频率</span></div>
+</div></div>
+<div class="pnl fw">
+<div class="pt">同频率不同光强：光电管伏安特性曲线</div>
+<canvas id="ivc" width="1200" height="240"></canvas>
+<div class="lg">
+<div class="li"><div class="lc" style="background:#00ff88"></div><span>I₁（光强较低）</span></div>
+<div class="li"><div class="lc" style="background:#00d4ff"></div><span>I₂（中等光强）</span></div>
+<div class="li"><div class="lc" style="background:#7b68ee"></div><span>I₃（光强较高）</span></div>
+</div></div>
+<div class="pnl fw">
+<div class="pt">不同频率的光电管伏安特性曲线</div>
+<canvas id="fvc" width="1200" height="240"></canvas>
+<div class="lg">
+<div class="li"><div class="lc" style="background:#ffd700"></div><span>ν₁（较低频）</span></div>
+<div class="li"><div class="lc" style="background:#ff6b9d"></div><span>ν₂（当前频率）</span></div>
+<div class="li"><div class="lc" style="background:#00d4ff"></div><span>ν₃（较高频）</span></div>
+</div></div>
+<div class="pnl fw">
+<div class="pt">截止电压 U₀ 与入射光频率 ν</div>
+<canvas id="uvc" width="1200" height="240"></canvas>
+<div class="lg">
+<div class="li"><div class="lc" style="background:#00d4ff"></div><span>当前金属线性关系</span></div>
+<div class="li"><div class="lc" style="background:#7b68ee"></div><span>其他金属参考线</span></div>
+</div></div>
+<div class="pnl fw fp">
+<div class="pt" style="color:#7b68ee">核心公式</div>
+<div class="fs">
+<div class="fi"><div class="fm">E = hν</div><div class="fd">光子能量 = 普朗克常数 × 频率</div></div>
+<div class="fi"><div class="fm">Eₖ = hν − W₀</div><div class="fd">最大初动能 = 光子能量 − 逸出功</div></div>
+<div class="fi"><div class="fm">eU₀ = hν − W₀</div><div class="fd">遏止电压与频率的关系</div></div>
+<div class="fi"><div class="fm">h = 6.63 × 10⁻³⁴ J·s</div><div class="fd">普朗克常数</div></div>
+</div></div>
+</div></div>
+<script>
+try{
+var H=6.63e-34,EC=1.6e-19;
+var metals={cesium:{wf:2.14,c:"#ffd700"},sodium:{wf:2.36,c:"#ffb347"},potassium:{wf:2.30,c:"#98d8c8"},zinc:{wf:4.30,c:"#a8a8a8"},copper:{wf:4.65,c:"#cd7f32"},platinum:{wf:6.35,c:"#e5e4e2"}};
+var metalNames={cesium:"铯",sodium:"钠",potassium:"钾",zinc:"锌",copper:"铜",platinum:"铂"};
+var cm="cesium",fq=6e14,nt=50,rv=0,rn=true;
+var photons=[],electrons=[],sparks=[];
+var hitFlash=0;
+
+var eC=document.getElementById("ec"),ex=eC.getContext("2d");
+var gC=document.getElementById("gc"),gx=gC.getContext("2d");
+var ivC=document.getElementById("ivc"),ix=ivC.getContext("2d");var fvC=document.getElementById("fvc"),fx=fvC.getContext("2d");var uvC=document.getElementById("uvc"),ux=uvC.getContext("2d");
+
+var CATHODE_X=380,CATHODE_Y1=95,CATHODE_Y2=230;
+var ANODE_X=520,ANODE_Y1=105,ANODE_Y2=220;
+
+function fCo(f){var w=3e8/f*1e9;if(w<380)return"#9400d3";if(w<450)return"#4b0082";if(w<485)return"#0000ff";if(w<500)return"#00ccff";if(w<565)return"#00ff00";if(w<590)return"#ffff00";if(w<625)return"#ff7f00";if(w<750)return"#ff0000";return"#8b0000"}
+function h2r(h){var r=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(h);return r?(parseInt(r[1],16)+","+parseInt(r[2],16)+","+parseInt(r[3],16)):"255,255,255"}
+
+function canEmit(){return fq*H/EC>=metals[cm].wf}
+function getMaxKE(){return Math.max(0,fq*H/EC-metals[cm].wf)}
+
+var wavePhase=0;
+
+function mkPhoton(){
+    var ty=CATHODE_Y1+10+Math.random()*(CATHODE_Y2-CATHODE_Y1-20);
+    return{x:95,y:200,tx:CATHODE_X-2,ty:ty,vx:0,vy:0,alive:true,trail:[],started:false};
+}
+function initP(p){var dx=p.tx-p.x,dy=p.ty-p.y,d=Math.sqrt(dx*dx+dy*dy)||1;p.vx=dx/d*3.5;p.vy=dy/d*3.5;p.started=true;}
+function updP(p){
+    if(!p.started)initP(p);
+    p.trail.push({x:p.x,y:p.y});if(p.trail.length>10)p.trail.shift();
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x>=CATHODE_X-5&&p.y>=CATHODE_Y1&&p.y<=CATHODE_Y2){
+        p.alive=false;
+        hitFlash=8;
+        if(canEmit())emitElectrons(p.x,p.y);
+        return;
+    }
+    if(p.x>610||p.y<0||p.y>400)p.alive=false;
+}
+function drwP(c,p){
+    var co=fCo(fq);
+    for(var i=0;i<p.trail.length;i++){
+        c.globalAlpha=(i+1)/p.trail.length*0.35;
+        c.fillStyle=co;c.beginPath();c.arc(p.trail[i].x,p.trail[i].y,2,0,6.28);c.fill();
+    }
+    c.globalAlpha=0.25;c.fillStyle=co;c.beginPath();c.arc(p.x,p.y,9,0,6.28);c.fill();
+    c.globalAlpha=1;c.fillStyle=co;c.beginPath();c.arc(p.x,p.y,3,0,6.28);c.fill();
+}
+
+function emitElectrons(x,y){
+    if(!canEmit())return;
+    var ke=getMaxKE();
+    var cnt=Math.floor(nt/15)+1;
+    for(var i=0;i<cnt;i++){
+        var angle=Math.random()*1.0-0.5;
+        var spd=1.0+Math.random()*2.0;
+        electrons.push({
+            x:x,y:y,
+            startX:x,startY:y,
+            vx:Math.cos(angle)*spd,
+            vy:Math.sin(angle)*spd*0.6,
+            alive:true,life:1,
+            trail:[],phase:0,
+            speed:spd
+        });
+    }
+    for(var i=0;i<4;i++)sparks.push({x:x,y:y,vx:(Math.random()-0.5)*6,vy:(Math.random()-0.5)*6,life:1,hue:40+Math.random()*30});
+}
+
+function updE(e){
+    e.trail.push({x:e.x,y:e.y,l:1});if(e.trail.length>20)e.trail.shift();
+    e.phase+=0.1;
+    var force=(0.5+nt*0.01)*0.04;
+    var oppose=rv*0.025;
+    e.vx+=(force-oppose)*0.15;
+    e.vy+=Math.sin(e.phase)*0.02;
+    e.x+=e.vx;
+    e.y+=e.vy;
+    if(e.x>=ANODE_X-5){e.alive=false;return;}
+    if(e.y<20||e.y>380){e.life-=0.08;}
+    if(e.x<10){e.life-=0.08;}
+    if(rv>=getMaxKE()&&e.x>e.startX+30){
+        e.vx*=-0.5;
+        e.x=e.startX+30;
+    }
+    e.life-=0.002;
+    if(e.life<=0)e.alive=false;
+    for(var i=0;i<e.trail.length;i++)e.trail[i].l-=0.04;
+}
+
+function drwE(c,e){
+    for(var i=0;i<e.trail.length;i++){
+        var t=e.trail[i];if(t.l<=0)continue;
+        c.globalAlpha=t.l*0.4;c.fillStyle="#00d4ff";
+        c.beginPath();c.arc(t.x,t.y,1.5,0,6.28);c.fill();
+    }
+    c.globalAlpha=e.life*0.3;c.fillStyle="#00d4ff";
+    c.beginPath();c.arc(e.x,e.y,8,0,6.28);c.fill();
+    c.globalAlpha=e.life;c.fillStyle="#00d4ff";
+    c.beginPath();c.arc(e.x,e.y,3.5,0,6.28);c.fill();
+    c.fillStyle="#fff";c.font="bold 7px Arial";c.textAlign="center";c.textBaseline="middle";
+    c.fillText("-",e.x,e.y+0.5);
+    c.globalAlpha=1;
+}
+
+function drwS(c,s){
+    if(s.life<=0)return;
+    c.globalAlpha=s.life;c.fillStyle="hsl("+s.hue+",100%,75%)";
+    c.beginPath();c.arc(s.x,s.y,2*s.life,0,6.28);c.fill();c.globalAlpha=1;
+}
+
+function drawExp(){
+    ex.globalAlpha=1;ex.fillStyle="#050f23";ex.fillRect(0,0,600,350);
+
+    /* 光源 */
+    ex.fillStyle="#333";ex.fillRect(15,145,65,55);
+    ex.fillStyle="#444";ex.fillRect(17,147,61,51);
+    var gc=fCo(fq);
+    ex.globalAlpha=0.5;ex.fillStyle=gc;ex.beginPath();ex.arc(47,175,14,0,6.28);ex.fill();
+    ex.globalAlpha=0.2;ex.beginPath();ex.arc(47,175,30,0,6.28);ex.fill();
+    ex.globalAlpha=1;
+
+    /* 透镜 */
+    ex.strokeStyle="rgba(0,212,255,0.5)";ex.lineWidth=2;
+    ex.beginPath();ex.moveTo(120,118);ex.bezierCurveTo(134,118,134,212,120,212);ex.stroke();
+    ex.beginPath();ex.moveTo(130,118);ex.bezierCurveTo(116,118,116,212,130,212);ex.stroke();
+
+    /* 波浪光束 */
+    if(rn){
+        wavePhase+=0.08;
+        ex.globalAlpha=0.15;ex.fillStyle=gc;ex.fillRect(70,162,310,10);ex.globalAlpha=1;
+        ex.strokeStyle=gc;ex.lineWidth=1.5;ex.globalAlpha=0.4;
+        ex.beginPath();
+        for(var wx=70;wx<380;wx+=2){
+            var wy=167+Math.sin((wx-70)*0.05+wavePhase)*4;
+            if(wx===70)ex.moveTo(wx,wy);else ex.lineTo(wx,wy);
+        }
+        ex.stroke();
+        ex.globalAlpha=1;
+    }
+
+    /* 真空管 */
+    ex.strokeStyle="rgba(0,212,255,0.12)";ex.lineWidth=2;
+    ex.strokeRect(90,50,480,210);
+
+    /* 电场线 */
+    ex.strokeStyle="rgba(0,212,255,0.06)";ex.lineWidth=1;
+    for(var i=0;i<5;i++){
+        var ly=CATHODE_Y1+20+i*25;
+        ex.beginPath();ex.moveTo(CATHODE_X+20,ly);ex.lineTo(ANODE_X-20,ly);ex.stroke();
+        ex.beginPath();ex.moveTo(ANODE_X-25,ly-3);ex.lineTo(ANODE_X-20,ly);ex.lineTo(ANODE_X-25,ly+3);ex.stroke();
+    }
+
+    /* 阴极金属板 */
+    var mc=metals[cm].c;
+    ex.fillStyle=mc;ex.fillRect(CATHODE_X,CATHODE_Y1,16,CATHODE_Y2-CATHODE_Y1);
+    ex.fillStyle="rgba(0,0,0,0.25)";ex.fillRect(CATHODE_X+2,CATHODE_Y1,12,CATHODE_Y2-CATHODE_Y1);
+
+    /* 光子击中闪光 */
+    if(hitFlash>0){
+        ex.globalAlpha=hitFlash/8*0.6;ex.fillStyle="#fff";
+        ex.beginPath();ex.arc(CATHODE_X,CATHODE_Y1+(CATHODE_Y2-CATHODE_Y1)/2,10+hitFlash*3,0,6.28);ex.fill();
+        ex.globalAlpha=1;
+        hitFlash--;
+    }
+
+    /* 阴极标签 */
+    ex.fillStyle="#fff";ex.font="bold 14px Arial";ex.textAlign="center";
+    ex.fillText("−",CATHODE_X+8,CATHODE_Y1-8);
+
+    /* 阳极 */
+    ex.fillStyle="#777";ex.fillRect(ANODE_X,ANODE_Y1,12,ANODE_Y2-ANODE_Y1);
+    ex.strokeStyle="#999";ex.lineWidth=1;
+    for(var i=0;i<7;i++){ex.beginPath();ex.moveTo(ANODE_X+6,ANODE_Y1+8+i*18);ex.lineTo(ANODE_X+6,ANODE_Y1+16+i*18);ex.stroke();}
+    ex.fillStyle="#fff";ex.font="bold 14px Arial";ex.textAlign="center";
+    ex.fillText("+",ANODE_X+6,ANODE_Y1-8);
+
+    /* 电压源 */
+    ex.fillStyle="#1a1a2e";ex.fillRect(390,285,80,25);
+    ex.strokeStyle=rv>=0?"#00d4ff":"#ff6b9d";ex.lineWidth=1;ex.strokeRect(390,285,80,25);
+    ex.fillStyle=rv>=0?"#00d4ff":"#ff6b9d";ex.font="11px Arial";ex.textAlign="center";
+    ex.fillText("V="+rv.toFixed(2)+"V",430,302);
+
+    /* 连接线 */
+    ex.strokeStyle="#555";ex.lineWidth=1.5;
+    ex.beginPath();ex.moveTo(CATHODE_X+8,CATHODE_Y2);ex.lineTo(CATHODE_X+8,300);ex.lineTo(390,300);ex.stroke();
+    ex.beginPath();ex.moveTo(ANODE_X+6,ANODE_Y2);ex.lineTo(ANODE_X+6,300);ex.lineTo(470,300);ex.stroke();
+
+    /* 标签 */
+    ex.fillStyle="#667";ex.font="11px Microsoft YaHei";ex.textAlign="center";
+    ex.fillText("光源",47,210);
+    ex.fillText("阴极(金属)",CATHODE_X+8,CATHODE_Y1-12);
+    ex.fillText("阳极(收集极)",ANODE_X+6,ANODE_Y1-12);
+    ex.fillText("真空管内",300,255);
+    ex.fillText("→ 电子运动方向 →",400,260);
+
+    /* 频率不足时显示提示 */
+    if(!canEmit()){
+        ex.globalAlpha=0.6+Math.sin(Date.now()*0.005)*0.3;
+        ex.fillStyle="#ff6b6b";ex.font="bold 14px Microsoft YaHei";ex.textAlign="center";
+        ex.fillText("⚠ 频率不足，无法产生光电效应",300,280);
+        ex.globalAlpha=1;
+    }
+
+    if(rn&&Math.random()<nt/40)photons.push(mkPhoton());
+    var np=[];
+    for(var i=0;i<photons.length;i++){updP(photons[i]);if(photons[i].alive)np.push(photons[i]);drwP(ex,photons[i]);}
+    photons=np;
+    var ne=[];
+    for(var i=0;i<electrons.length;i++){updE(electrons[i]);if(electrons[i].alive)ne.push(electrons[i]);drwE(ex,electrons[i]);}
+    electrons=ne;
+    var ns=[];
+    for(var i=0;i<sparks.length;i++){
+        var s=sparks[i];s.x+=s.vx;s.y+=s.vy;s.life-=0.035;
+        if(s.life>0)ns.push(s);drwS(ex,s);
+    }
+    sparks=ns;
+}
+
+function smoothVI(v,ke,sat){
+    if(ke<=0.001)return 0;
+    var u=(v+ke)/ke;
+    if(u<=0)return sat*0.001*Math.exp(9*u);
+    return sat*(1-Math.exp(-3*u));
+}
+function drawIntensityVA(){ix.fillStyle="#050f23";ix.fillRect(0,0,1200,240);var ml=80,mt=30,w=1040,h=140;
+    ix.strokeStyle="#334";ix.lineWidth=1.5;ix.beginPath();ix.moveTo(ml,mt+h);ix.lineTo(ml+w,mt+h);ix.moveTo(ml,mt);ix.lineTo(ml,mt+h);ix.stroke();
+    ix.strokeStyle="rgba(0,212,255,0.06)";ix.lineWidth=0.5;for(var i=1;i<=5;i++){var y=mt+(h/5)*i;ix.beginPath();ix.moveTo(ml,y);ix.lineTo(ml+w,y);ix.stroke();}
+    for(var i=1;i<=5;i++){var x=ml+(w/5)*i;ix.beginPath();ix.moveTo(x,mt);ix.lineTo(x,mt+h);ix.stroke();}
+    var wf=metals[cm].wf,thF=wf*EC/H,fqOK=(fq>thF),ke=getMaxKE();
+    var sets=[nt*0.4,nt*0.7,nt], cols=["#00ff88","#00d4ff","#7b68ee"];
+    if(!fqOK||ke<=0.001){sets=[30,60,90];}
+    var vmax=Math.max(2,ke*1.6);
+    var maxSat=(nt*0.024)*1.3;
+    for(var s=0;s<sets.length;s++){
+        var I=sets[s],sat=I*0.024;
+        ix.strokeStyle=cols[s];ix.lineWidth=2;ix.beginPath();var started=false;
+        for(var v=-vmax;v<=vmax;v+=vmax/120){var cu=(fqOK&&ke>0.001)?smoothVI(v,ke,sat):0;var x=ml+((v+vmax)/(2*vmax))*w;var y=mt+h-(Math.max(0,cu)/maxSat)*h;if(!started){ix.moveTo(x,y);started=true;}else ix.lineTo(x,y);}ix.stroke();
+    }
+    if(fqOK&&ke>0.001){ix.fillStyle="rgba(255,107,157,0.7)";ix.font="12px Microsoft YaHei";ix.textAlign="center";ix.fillText("U₀ = "+ke.toFixed(2)+" V",ml+((ke+vmax)/(2*vmax))*w,mt+18);ix.strokeStyle="rgba(255,107,157,0.45)";ix.lineWidth=1.2;ix.setLineDash([6,4]);ix.beginPath();ix.moveTo(ml+((ke+vmax)/(2*vmax))*w,mt);ix.lineTo(ml+((ke+vmax)/(2*vmax))*w,mt+h);ix.stroke();ix.setLineDash([]);}
+    ix.fillStyle="#667";ix.font="13px Microsoft YaHei";ix.textAlign="center";ix.fillText("电压 U (V)",ml+w/2,mt+h+40);ix.save();ix.translate(20,mt+h/2);ix.rotate(-1.57);ix.fillText("光电流 I",0,0);ix.restore();
+    ix.font="10px Arial";ix.textAlign="center";for(var i=0;i<=5;i++){ix.fillText((-vmax+i*(2*vmax)/5).toFixed(1),ml+(i/5)*w,mt+h+18);}ix.textAlign="right";for(var i=0;i<=5;i++){ix.fillText((maxSat/5*i).toFixed(2),ml-8,mt+h-(i/5)*h+4);}
+}
+
+function drawFrequencyVA(){fx.fillStyle="#050f23";fx.fillRect(0,0,1200,240);var ml=80,mt=30,w=1040,h=140;
+    fx.strokeStyle="#334";fx.lineWidth=1.5;fx.beginPath();fx.moveTo(ml,mt+h);fx.lineTo(ml+w,mt+h);fx.moveTo(ml,mt);fx.lineTo(ml,mt+h);fx.stroke();
+    fx.strokeStyle="rgba(0,212,255,0.06)";fx.lineWidth=0.5;for(var i=1;i<=5;i++){var y=mt+(h/5)*i;fx.beginPath();fx.moveTo(ml,y);fx.lineTo(ml+w,y);fx.stroke();}
+    for(var i=1;i<=5;i++){var x=ml+(w/5)*i;fx.beginPath();fx.moveTo(x,mt);fx.lineTo(x,mt+h);fx.stroke();}
+    var wf=metals[cm].wf,thF=wf*EC/H;
+    var fLow=Math.max(4e14,fq*0.8),fHigh=Math.min(12e14,fq*1.3);
+    if(fLow>=fq)fLow=Math.max(4e14,fq-1e14);if(fLow>=thF*0.95&&fLow<thF)fLow=thF*1.05;
+    if(fHigh<=fq)fHigh=Math.min(12e14,fq*1.2);
+    var fs=[fLow,fq,fHigh],cols=["#ffd700","#ff6b9d","#00d4ff"];
+    var vmax=Math.max(2,getMaxKE()*1.6);
+    var maxSat=nt*0.024*1.3;
+    for(var s=0;s<fs.length;s++){
+        var f=fs[s],ke=Math.max(0,f*H/EC-wf),sat=nt*0.024;
+        fx.strokeStyle=cols[s];fx.lineWidth=2;fx.beginPath();var started=false;
+        for(var v=-vmax;v<=vmax;v+=vmax/120){var cu=smoothVI(v,ke,sat);var x=ml+((v+vmax)/(2*vmax))*w;var y=mt+h-(Math.max(0,cu)/maxSat)*h;if(!started){fx.moveTo(x,y);started=true;}else fx.lineTo(x,y);}fx.stroke();
+        if(ke>0.001){fx.fillStyle="rgba(255,255,255,0.75)";fx.font="12px Microsoft YaHei";fx.textAlign="center";fx.fillText(((f/1e14).toFixed(1)+"×10¹⁴ Hz"),ml+((ke+vmax)/(2*vmax))*w,mt+18+(s%2)*14);fx.strokeStyle="rgba(255,255,255,0.25)";fx.lineWidth=1;fx.setLineDash([6,4]);fx.beginPath();fx.moveTo(ml+((ke+vmax)/(2*vmax))*w,mt);fx.lineTo(ml+((ke+vmax)/(2*vmax))*w,mt+h);fx.stroke();fx.setLineDash([]);}
+    }
+    fx.fillStyle="#667";fx.font="13px Microsoft YaHei";fx.textAlign="center";fx.fillText("电压 U (V)",ml+w/2,mt+h+40);fx.save();fx.translate(20,mt+h/2);fx.rotate(-1.57);fx.fillText("光电流 I",0,0);fx.restore();
+    fx.font="10px Arial";fx.textAlign="center";for(var i=0;i<=5;i++){fx.fillText((-vmax+i*(2*vmax)/5).toFixed(1),ml+(i/5)*w,mt+h+18);}fx.textAlign="right";for(var i=0;i<=5;i++){fx.fillText((maxSat/5*i).toFixed(2),ml-8,mt+h-(i/5)*h+4);}
+}
+
+function drawCutoffVsFreq(){ux.fillStyle="#050f23";ux.fillRect(0,0,1200,240);var ml=80,mt=30,w=1040,h=140;
+    ux.strokeStyle="#334";ux.lineWidth=1.5;ux.beginPath();ux.moveTo(ml,mt+h);ux.lineTo(ml+w,mt+h);ux.moveTo(ml,mt);ux.lineTo(ml,mt+h);ux.stroke();
+    ux.strokeStyle="rgba(0,212,255,0.06)";ux.lineWidth=0.5;for(var i=1;i<=5;i++){var y=mt+(h/5)*i;ux.beginPath();ux.moveTo(ml,y);ux.lineTo(ml+w,y);ux.stroke();}
+    for(var i=1;i<=5;i++){var x=ml+(w/5)*i;ux.beginPath();ux.moveTo(x,mt);ux.lineTo(x,mt+h);ux.stroke();}
+    var fmin=4e14,fmax=12e14,Umax=5;
+    var others=["sodium","potassium","zinc","copper","platinum"];
+    for(var j=0;j<others.length;j++){
+        var wf=metals[others[j]].wf;
+        ux.strokeStyle="rgba(123,104,238,0.45)";ux.lineWidth=1.6;ux.beginPath();var started=false;
+        for(var f=fmin;f<=fmax;f+=0.2e14){var u=Math.max(0,f*H/EC-wf);var x=ml+((f-fmin)/(fmax-fmin))*w;var y=mt+h-(u/Umax)*h;if(!started){ux.moveTo(x,y);started=true;}else ux.lineTo(x,y);}ux.stroke();
+    }
+    var wf=metals[cm].wf,thF=wf*EC/H;
+    ux.strokeStyle="#00d4ff";ux.lineWidth=2.8;ux.beginPath();var started=false;
+    for(var f=fmin;f<=fmax;f+=0.2e14){var u=Math.max(0,f*H/EC-wf);var x=ml+((f-fmin)/(fmax-fmin))*w;var y=mt+h-(u/Umax)*h;if(!started){ux.moveTo(x,y);started=true;}else ux.lineTo(x,y);}ux.stroke();
+    var cx=ml+((fq-fmin)/(fmax-fmin))*w,cu=Math.max(0,fq*H/EC-wf),cy=mt+h-(cu/Umax)*h;
+    ux.fillStyle="#00d4ff";ux.beginPath();ux.arc(cx,cy,6,0,6.28);ux.fill();ux.strokeStyle="#fff";ux.lineWidth=1.5;ux.stroke();
+    if(thF>=fmin && thF<=fmax){var tx=ml+((thF-fmin)/(fmax-fmin))*w;ux.strokeStyle="rgba(255,107,157,0.5)";ux.lineWidth=1.4;ux.setLineDash([8,4]);ux.beginPath();ux.moveTo(tx,mt);ux.lineTo(tx,mt+h);ux.stroke();ux.setLineDash([]);ux.fillStyle="#ff6b9d";ux.font="11px Microsoft YaHei";ux.textAlign="center";ux.fillText("截止频率 ν₀",tx,mt-15);}
+    ux.fillStyle="#667";ux.font="13px Microsoft YaHei";ux.textAlign="center";ux.fillText("入射光频率 ν (×10¹⁴ Hz)",ml+w/2,mt+h+40);ux.save();ux.translate(20,mt+h/2);ux.rotate(-1.57);ux.fillText("截止电压 U₀ (V)",0,0);ux.restore();
+    ux.font="10px Arial";ux.textAlign="center";for(var i=0;i<=5;i++){ux.fillText((4+i*1.6).toFixed(1),ml+(i/5)*w,mt+h+18);}ux.textAlign="right";for(var i=0;i<=5;i++){ux.fillText(String(i),ml-8,mt+h-(i/5)*h+4);}
+}
+function drawGraph(){gx.fillStyle="#050f23";gx.fillRect(0,0,1200,240);var ml=80,mt=30,w=1040,h=170;
+    gx.strokeStyle="#334";gx.lineWidth=1.5;
+    gx.beginPath();gx.moveTo(ml,mt+h);gx.lineTo(ml+w,mt+h);gx.moveTo(ml,mt);gx.lineTo(ml,mt+h);gx.stroke();
+    gx.strokeStyle="rgba(0,212,255,0.08)";gx.lineWidth=0.5;
+    for(var i=1;i<=5;i++){var y=mt+(h/5)*i;gx.beginPath();gx.moveTo(ml,y);gx.lineTo(ml+w,y);gx.stroke();}
+    for(var i=1;i<=5;i++){var x=ml+(w/5)*i;gx.beginPath();gx.moveTo(x,mt);gx.lineTo(x,mt+h);gx.stroke();}
+    var wf=metals[cm].wf,thF=wf*EC/H;
+    gx.strokeStyle="#00d4ff";gx.lineWidth=2.5;gx.beginPath();var st=false;
+    for(var f=4e14;f<=12e14;f+=0.5e14){var sv=Math.max(0,f*H/EC-wf);var x=ml+((f-4e14)/8e14)*w;var y=mt+h-(sv/5)*h;if(!st){gx.moveTo(x,y);st=true;}else gx.lineTo(x,y);}
+    gx.stroke();
+    var cSV=Math.max(0,fq*H/EC-wf);
+    gx.fillStyle="#00d4ff";gx.beginPath();gx.arc(ml+((fq-4e14)/8e14)*w,mt+h-(cSV/5)*h,6,0,6.28);gx.fill();
+    gx.strokeStyle="#fff";gx.lineWidth=1.5;gx.stroke();
+    if(fq>thF&&cSV>0.001){gx.strokeStyle="#ff6b9d";gx.lineWidth=1.5;gx.setLineDash([5,5]);gx.beginPath();var sat=nt*0.02;var f2=false;
+    for(var v=-2;v<=2;v+=0.05){var cu=smoothVI(v,cSV,sat);var x=ml+((v+2)/4)*w;var y=mt+h-(cu/2)*h;if(!f2){gx.moveTo(x,y);f2=true;}else gx.lineTo(x,y);}gx.stroke();gx.setLineDash([]);}
+    gx.strokeStyle="#7b68ee";gx.lineWidth=2;gx.setLineDash([6,3]);gx.beginPath();st=false;
+    for(var f=4e14;f<=12e14;f+=0.5e14){var ke=Math.max(0,f*H/EC-wf);var x=ml+((f-4e14)/8e14)*w;var y=mt+h-(ke/5)*h;if(!st){gx.moveTo(x,y);st=true;}else gx.lineTo(x,y);}
+    gx.stroke();gx.setLineDash([]);
+    var tx=ml+((thF-4e14)/8e14)*w;
+    if(tx>ml&&tx<ml+w){gx.strokeStyle="rgba(255,107,157,0.5)";gx.lineWidth=1.5;gx.setLineDash([8,4]);gx.beginPath();gx.moveTo(tx,mt);gx.lineTo(tx,mt+h);gx.stroke();gx.setLineDash([]);
+    gx.fillStyle="#ff6b9d";gx.font="11px Microsoft YaHei";gx.textAlign="center";gx.fillText("截止频率",tx,mt-15);}
+    gx.fillStyle="#667";gx.font="13px Microsoft YaHei";gx.textAlign="center";gx.fillText("频率 (×10¹⁴ Hz)",ml+w/2,mt+h+40);
+    gx.save();gx.translate(20,mt+h/2);gx.rotate(-1.57);gx.fillText("电压 / 动能 (eV)",0,0);gx.restore();
+    gx.font="10px Arial";gx.textAlign="center";
+    for(var i=0;i<=5;i++){gx.fillText((4+i*1.6).toFixed(1),ml+(i/5)*w,mt+h+18);}
+    gx.textAlign="right";for(var i=0;i<=5;i++){gx.fillText(String(i),ml-8,mt+h-(i/5)*h+4);}
+}
+
+function updateUI(){
+    var pe=fq*H/EC,wf=metals[cm].wf,ke=getMaxKE(),thF=wf*EC/H;
+    var cu=0;if(fq>thF&&ke>0.001){cu=smoothVI(-rv,ke,nt*0.024);}
+    document.getElementById("pe").textContent=pe.toFixed(2)+" eV";
+    document.getElementById("wk").textContent=wf.toFixed(2)+" eV";
+    document.getElementById("ke").textContent=ke.toFixed(2)+" eV";
+    document.getElementById("sv").textContent=ke.toFixed(2)+" V";
+    document.getElementById("cu").textContent=cu.toFixed(2)+" μA";
+    var st,sc;if(fq<thF){st="❌ 频率不足";sc="#ff6b6b";}else if(rv>=ke){st="⚠️ 电压截止";sc="#ffa500";}else{st="✅ 光电效应发生";sc="#00ff88";}
+    document.getElementById("st").textContent=st;document.getElementById("st").style.color=sc;
+
+    /* 能量对比条 */
+    var ePct=Math.min(100,pe/wf*100);
+    document.getElementById("energyFill").style.width=ePct+"%";
+    document.getElementById("energyFill").style.background=fq>=thF?"linear-gradient(90deg,#00d4ff,#7b68ee)":"linear-gradient(90deg,#ff6b6b,#ff4444)";
+    document.getElementById("energyLabel").textContent=pe.toFixed(2)+" / "+wf.toFixed(2)+" eV";
+    document.getElementById("wfBar").textContent=wf.toFixed(2);
+    document.getElementById("eBar").textContent=pe.toFixed(2);
+
+    /* 光谱标记 */
+    var wl=3e8/fq*1e9;
+    var specPct=Math.max(0,Math.min(100,(wl-380)/(750-380)*100));
+    document.getElementById("specMarker").style.left=(100-specPct)+"%";
+
+    /* 实验现象说明 */
+    var et=document.getElementById("explainText");
+    var mn=metalNames[cm];
+    if(fq<thF){
+        et.innerHTML="入射光频率 <b>"+(fq/1e14).toFixed(1)+"×10¹⁴ Hz</b> 低于"+mn+"的截止频率 <b>"+(thF/1e14).toFixed(1)+"×10¹⁴ Hz</b>，光子能量 <b>"+pe.toFixed(2)+" eV</b> < 逸出功 <b>"+wf.toFixed(2)+" eV</b>，<span class='err'>无法产生光电效应</span>。";
+    }else if(rv>=ke&&ke>0.001){
+        et.innerHTML="施加反向电压 <b>"+rv.toFixed(2)+" V</b> ≥ 遏止电压 <b>"+ke.toFixed(2)+" V</b>，<span class='warn'>光电子全部被挡回</span>，光电流为零。这正是测量遏止电压的方法。";
+    }else if(rv<0){
+        et.innerHTML="施加正向电压 <b>"+Math.abs(rv).toFixed(2)+" V</b> 加速电子，光电流增大。当电压足够大时，<span class='ok'>所有光电子都被收集</span>，电流达到饱和值。";
+    }else{
+        et.innerHTML=mn+"金属，光子能量 <b>"+pe.toFixed(2)+" eV</b> > 逸出功 <b>"+wf.toFixed(2)+" eV</b>，<span class='ok'>光电效应发生</span>！电子最大初动能 <b>"+ke.toFixed(2)+" eV</b>，遏止电压 <b>"+ke.toFixed(2)+" V</b>。";
+    }
+}
+
+var btns=document.querySelectorAll(".mb");
+for(var i=0;i<btns.length;i++){btns[i].onclick=function(){for(var j=0;j<btns.length;j++)btns[j].className="mb";this.className="mb act";cm=this.getAttribute("data-m");updateUI();drawGraph();drawIntensityVA();drawFrequencyVA();drawCutoffVsFreq();};}
+document.getElementById("freqSlider").oninput=function(e){fq=parseFloat(e.target.value)*1e14;document.getElementById("fv").textContent=(fq/1e14).toFixed(1)+" × 10¹⁴ Hz";updateUI();drawGraph();drawIntensityVA();drawFrequencyVA();drawCutoffVsFreq();};
+document.getElementById("intSlider").oninput=function(e){nt=parseInt(e.target.value);document.getElementById("iv").textContent=nt+"%";updateUI();drawGraph();drawIntensityVA();drawFrequencyVA();};
+document.getElementById("voltSlider").oninput=function(e){rv=parseInt(e.target.value)/100;document.getElementById("vv").textContent=rv.toFixed(2)+" V";updateUI();drawGraph();drawIntensityVA();drawFrequencyVA();};
+document.getElementById("sb").onclick=function(){rn=!rn;this.textContent=rn?"⏸ 暂停":"▶ 继续";};
+document.getElementById("rb").onclick=function(){rn=true;photons=[];electrons=[];sparks=[];rv=0;document.getElementById("voltSlider").value=0;document.getElementById("vv").textContent="0.00 V";this.textContent="⏸ 暂停";updateUI();drawGraph();drawIntensityVA();drawFrequencyVA();};
+
+function loop(){drawExp();requestAnimationFrame(loop);}
+updateUI();drawGraph();drawIntensityVA();drawFrequencyVA();drawCutoffVsFreq();loop();
+}catch(e){document.getElementById("ec").getContext("2d").fillStyle="red";document.getElementById("ec").getContext("2d").fillText("Error: "+e.message,20,20);}
+</script>
+</body>
+</html>

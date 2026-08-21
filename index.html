@@ -1,0 +1,564 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>光电效应综合实验平台</title>
+<style>
+:root {
+  --bg: #0a0e17;
+  --panel: #121827;
+  --border: #1e2a3d;
+  --text: #c8d6e5;
+  --accent: #4da6ff;
+  --accent2: #ff6b6b;
+  --gold: #f0c060;
+  --green: #5cdb5c;
+  --purple: #b388ff;
+  --cyan: #00d4ff;
+  --glass: rgba(18,24,39,0.85);
+  --glow: 0 0 20px rgba(77,166,255,0.3);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== 粒子背景 ===== */
+#particles {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+}
+
+.main-container {
+  position: relative; z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+/* ===== 头部 ===== */
+.header {
+  text-align: center;
+  padding: 60px 20px 50px;
+  background: linear-gradient(180deg, rgba(20,28,43,0.9) 0%, transparent 100%);
+  border-radius: 24px;
+  margin-bottom: 50px;
+  border: 1px solid var(--border);
+  box-shadow: var(--glow);
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at 50% 50%, rgba(77,166,255,0.06) 0%, transparent 50%);
+  animation: headerGlow 8s ease-in-out infinite;
+}
+@keyframes headerGlow {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+.header h1 {
+  font-size: 2.8rem;
+  font-weight: 700;
+  letter-spacing: 4px;
+  background: linear-gradient(90deg, #4da6ff, #00d4ff, #b388ff, #ff6b9d);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 16px;
+  position: relative;
+}
+.header .subtitle {
+  font-size: 1.05rem;
+  color: #5a6d8a;
+  letter-spacing: 3px;
+  position: relative;
+}
+.header .formula-bar {
+  margin-top: 30px;
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  flex-wrap: wrap;
+  position: relative;
+}
+.header .formula-bar .formula {
+  background: rgba(0,20,50,0.6);
+  padding: 10px 24px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font-size: 1rem;
+  color: var(--cyan);
+  letter-spacing: 1px;
+}
+.header .formula-bar .formula span {
+  color: #5a6d8a;
+  font-size: 0.8rem;
+  display: block;
+  margin-top: 4px;
+  letter-spacing: 0;
+}
+
+/* ===== 实验卡片 ===== */
+.experiment-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 36px;
+  margin-bottom: 60px;
+}
+.experiment-card {
+  background: var(--panel);
+  border-radius: 20px;
+  padding: 36px 30px;
+  border: 1px solid var(--border);
+  transition: all 0.4s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.experiment-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(77,166,255,0.08), transparent);
+  transition: left 0.6s;
+}
+.experiment-card:hover::before { left: 100%; }
+.experiment-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 0 40px rgba(77,166,255,0.25);
+  border-color: var(--accent);
+}
+.card-icon {
+  font-size: 3.5rem;
+  margin-bottom: 20px;
+  display: block;
+  text-align: center;
+}
+.card-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+  text-align: center;
+}
+.card-description {
+  font-size: 0.9rem;
+  color: #5a6d8a;
+  line-height: 1.7;
+  margin-bottom: 28px;
+  text-align: center;
+}
+.card-features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+.feature {
+  background: rgba(0,10,30,0.5);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  color: #8899aa;
+  border-left: 3px solid var(--accent);
+  transition: all 0.3s;
+}
+.experiment-card:hover .feature {
+  border-left-color: var(--cyan);
+  color: var(--text);
+}
+.enter-btn {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, #1a3050, #0d1b2a);
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  color: var(--accent);
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-family: inherit;
+  letter-spacing: 3px;
+}
+.enter-btn:hover {
+  background: linear-gradient(135deg, rgba(77,166,255,0.2), rgba(0,212,255,0.2));
+  box-shadow: 0 0 30px rgba(77,166,255,0.4);
+  transform: translateY(-2px);
+  color: #fff;
+}
+
+/* ===== 平台特色 ===== */
+.features-section {
+  margin-top: 20px;
+  text-align: center;
+}
+.features-section h2 {
+  font-size: 1.8rem;
+  margin-bottom: 36px;
+  background: linear-gradient(90deg, #4da6ff, #b388ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+.feature-item {
+  background: var(--panel);
+  padding: 24px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  transition: all 0.3s;
+}
+.feature-item:hover {
+  border-color: var(--accent);
+  transform: translateY(-4px);
+  box-shadow: 0 0 20px rgba(77,166,255,0.15);
+}
+.feature-item .icon {
+  font-size: 2rem;
+  margin-bottom: 14px;
+  display: block;
+}
+.feature-item h3 {
+  color: var(--accent);
+  margin-bottom: 10px;
+  font-size: 1rem;
+}
+.feature-item p {
+  color: #5a6d8a;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/* ===== 物理原理 ===== */
+.principles-section {
+  margin-top: 60px;
+  text-align: center;
+}
+.principles-section h2 {
+  font-size: 1.8rem;
+  margin-bottom: 30px;
+  background: linear-gradient(90deg, #00d4ff, #b388ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.principles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.principle-card {
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  text-align: left;
+  transition: all 0.3s;
+}
+.principle-card:hover {
+  border-color: var(--cyan);
+}
+.principle-card h3 {
+  color: var(--gold);
+  margin-bottom: 8px;
+  font-size: 1rem;
+}
+.principle-card .formula {
+  font-size: 1.2rem;
+  color: var(--cyan);
+  margin: 10px 0;
+  text-align: center;
+  background: rgba(0,20,50,0.5);
+  padding: 10px;
+  border-radius: 8px;
+}
+.principle-card p {
+  color: #5a6d8a;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+/* ===== 金属参数表 ===== */
+.metals-section {
+  margin-top: 60px;
+}
+.metals-section h2 {
+  font-size: 1.8rem;
+  margin-bottom: 30px;
+  text-align: center;
+  background: linear-gradient(90deg, #f0c060, #ff6b6b);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.metals-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.metals-table th {
+  background: rgba(0,20,50,0.8);
+  padding: 14px 20px;
+  color: var(--accent);
+  font-weight: 600;
+  text-align: left;
+  font-size: 0.9rem;
+  border-bottom: 2px solid var(--border);
+}
+.metals-table td {
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(30,42,61,0.5);
+  font-size: 0.88rem;
+}
+.metals-table tr:hover td {
+  background: rgba(77,166,255,0.05);
+}
+.metals-table .color-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 8px;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+/* ===== 页脚 ===== */
+.footer {
+  text-align: center;
+  margin-top: 80px;
+  padding: 30px 20px;
+  color: #5a6d8a;
+  font-size: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+.footer a { color: var(--accent); text-decoration: none; }
+.footer a:hover { text-decoration: underline; }
+
+@media (max-width: 768px) {
+  .experiment-cards { grid-template-columns: 1fr; }
+  .features-grid { grid-template-columns: 1fr 1fr; }
+  .principles-grid { grid-template-columns: 1fr; }
+  .header h1 { font-size: 1.8rem; }
+  .header .formula-bar { gap: 12px; }
+  .metals-table { font-size: 0.8rem; }
+}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+
+<div class="main-container">
+  <div class="header">
+    <h1>⚛️ 光电效应综合实验平台</h1>
+    <p class="subtitle">探索光的粒子性与电子的量子理论</p>
+    <div class="formula-bar">
+      <div class="formula">E = hν <span>光子能量</span></div>
+      <div class="formula">Eₖ = hν − W₀ <span>爱因斯坦光电方程</span></div>
+      <div class="formula">eU₀ = hν − W₀ <span>遏止电压关系</span></div>
+      <div class="formula">h = 6.626 × 10⁻³⁴ J·s <span>普朗克常数</span></div>
+    </div>
+  </div>
+
+  <div class="experiment-cards">
+    <div class="experiment-card" onclick="openSimulation()">
+      <span class="card-icon">🔬</span>
+      <h3 class="card-title">光电效应模拟实验</h3>
+      <p class="card-description">交互式光电效应实验模拟，实时观察光子与电子的相互作用过程，探索频率、光强对光电效应的影响</p>
+      <div class="card-features">
+        <div class="feature">🎬 实时动画演示</div>
+        <div class="feature">⚗️ 六种金属材料</div>
+        <div class="feature">🎛️ 参数可调控制</div>
+        <div class="feature">📊 特性曲线绘制</div>
+        <div class="feature">⚡ 能量条可视化</div>
+        <div class="feature">🌈 光谱颜色变化</div>
+      </div>
+      <button class="enter-btn">▶ 进入模拟实验</button>
+    </div>
+
+    <div class="experiment-card" onclick="openExpertSystem()">
+      <span class="card-icon">🤖</span>
+      <h3 class="card-title">实验专家系统</h3>
+      <p class="card-description">智能数据分析与误差诊断，模拟多组实验数据，提供专业实验优化建议与完整分析报告</p>
+      <div class="card-features">
+        <div class="feature">📈 数据线性拟合</div>
+        <div class="feature">🔍 误差来源诊断</div>
+        <div class="feature">💡 优化建议生成</div>
+        <div class="feature">📄 实验报告导出</div>
+        <div class="feature">📊 评分评级系统</div>
+        <div class="feature">🔄 数据互通共享</div>
+      </div>
+      <button class="enter-btn">▶ 进入专家系统</button>
+    </div>
+  </div>
+
+  <div class="features-section">
+    <h2>平台特色功能</h2>
+    <div class="features-grid">
+      <div class="feature-item">
+        <span class="icon">🔗</span>
+        <h3>数据互通</h3>
+        <p>模拟实验产生的数据可直接导入专家系统进行分析，无需手动记录</p>
+      </div>
+      <div class="feature-item">
+        <span class="icon">🔄</span>
+        <h3>无缝切换</h3>
+        <p>在任意界面可快速切换到另一个系统，实验与分析同步进行</p>
+      </div>
+      <div class="feature-item">
+        <span class="icon">📊</span>
+        <h3>智能分析</h3>
+        <p>专家系统自动识别误差来源，提供针对性的实验优化方案</p>
+      </div>
+      <div class="feature-item">
+        <span class="icon">🎨</span>
+        <h3>可视化</h3>
+        <p>丰富的特性曲线和数据可视化，直观展示物理规律</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="principles-section">
+    <h2>核心物理原理</h2>
+    <div class="principles-grid">
+      <div class="principle-card">
+        <h3>1. 光子能量量子化</h3>
+        <div class="formula">E = hν = hc/λ</div>
+        <p>光子能量与频率成正比，与波长成反比。h = 6.626×10⁻³⁴ J·s 为普朗克常数。每个光子携带的能量是不可分割的最小单位，即能量量子化。</p>
+      </div>
+      <div class="principle-card">
+        <h3>2. 爱因斯坦光电方程</h3>
+        <div class="formula">Eₖ = hν − W₀</div>
+        <p>光电子的最大初动能等于光子能量减去金属逸出功。当 hν > W₀ 时才能产生光电效应，这解释了截止频率的存在。该方程于1905年提出，爱因斯坦因此获1921年诺贝尔奖。</p>
+      </div>
+      <div class="principle-card">
+        <h3>3. 遏止电压法</h3>
+        <div class="formula">eU₀ = Eₖ = hν − W₀</div>
+        <p>通过施加反向电压使光电流恰好为零，此时的反向电压即为遏止电压 U₀。测量不同频率对应的 U₀ 值，作 U₀-ν 图可得直线，斜率为 h/e，截距为 −W₀/e。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="metals-section">
+    <h2>金属逸出功参数表</h2>
+    <table class="metals-table">
+      <thead>
+        <tr>
+          <th>金属</th>
+          <th>化学符号</th>
+          <th>逸出功 W₀ (eV)</th>
+          <th>截止频率 (×10¹⁴ Hz)</th>
+          <th>光谱颜色</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="color-dot" style="background:#ffd700"></span>铯 (Cs)</td><td>Cs</td><td>2.14</td><td>32.5</td><td>金黄色</td></tr>
+        <tr><td><span class="color-dot" style="background:#ffb347"></span>钠 (Na)</td><td>Na</td><td>2.36</td><td>35.9</td><td>橙色</td></tr>
+        <tr><td><span class="color-dot" style="background:#98d8c8"></span>钾 (K)</td><td>K</td><td>2.30</td><td>35.0</td><td>浅绿色</td></tr>
+        <tr><td><span class="color-dot" style="background:#a8a8a8"></span>锌 (Zn)</td><td>Zn</td><td>4.30</td><td>65.1</td><td>银灰色</td></tr>
+        <tr><td><span class="color-dot" style="background:#cd7f32"></span>铜 (Cu)</td><td>Cu</td><td>4.65</td><td>70.4</td><td>铜色</td></tr>
+        <tr><td><span class="color-dot" style="background:#e5e4e2"></span>铂 (Pt)</td><td>Pt</td><td>6.35</td><td>96.2</td><td>铂白色</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    <p>光电效应综合实验平台 | 探索量子物理的奥秘 | v2.0</p>
+    <p style="margin-top:8px">基于爱因斯坦光电效应理论 · 普朗克能量量子化假说</p>
+  </div>
+</div>
+
+<script>
+// ===== 粒子背景动画 =====
+(function() {
+  var canvas = document.getElementById('particles');
+  var ctx = canvas.getContext('2d');
+  var dpr = window.devicePixelRatio || 1;
+  var particles = [];
+
+  function resize() {
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for (var i = 0; i < 60; i++) {
+    particles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      r: 1 + Math.random() * 1.5,
+      a: 0.15 + Math.random() * 0.25
+    });
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = window.innerWidth;
+      if (p.x > window.innerWidth) p.x = 0;
+      if (p.y < 0) p.y = window.innerHeight;
+      if (p.y > window.innerHeight) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(77,166,255,' + p.a + ')';
+      ctx.fill();
+    }
+    for (var i = 0; i < particles.length; i++) {
+      for (var j = i + 1; j < particles.length; j++) {
+        var dx = particles[i].x - particles[j].x;
+        var dy = particles[i].y - particles[j].y;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 130) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = 'rgba(77,166,255,' + (0.06 * (1 - d / 130)) + ')';
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+// ===== 页面跳转 =====
+function openSimulation() {
+  window.open('simulation.html', '_blank');
+}
+function openExpertSystem() {
+  window.open('expert.html', '_blank');
+}
+</script>
+</body>
+</html>
